@@ -278,9 +278,7 @@
     </form>
 
     <!-- Tin nhắn demo tài khoản mặc định -->
-    <div class="demo-hint">
-        <i class="fas fa-info-circle"></i> Tài khoản mặc định: <strong style="background:#d9e9ff; padding:2px 8px; border-radius:40px;">admin</strong> / <strong style="background:#d9e9ff; padding:2px 8px; border-radius:40px;">123456</strong>
-    </div>
+
 
     <div class="signup-redirect">
         Chưa có tài khoản? <a href="#" id="signupMockLink">Đăng ký ngay</a> <i class="fas fa-arrow-right"></i>
@@ -411,7 +409,7 @@
         if (forgotLink) {
             forgotLink.addEventListener('click', function(e) {
                 e.preventDefault();
-                showError(`🔑 Tài khoản mặc định: ${DEFAULT_USERNAME} / ${DEFAULT_PASSWORD} (vui lòng liên hệ quản trị nếu quên)`);
+                showError(`🔑 Tvui lòng mời bia nếu quên`);
             });
         }
         
@@ -419,7 +417,7 @@
         if (signupMock) {
             signupMock.addEventListener('click', function(e) {
                 e.preventDefault();
-                showError("📝 Hiện tại chỉ hỗ trợ đăng nhập với tài khoản mặc định: admin / 123456. Vui lòng sử dụng tài khoản đó!");
+                showError("📝 Hiện tại chỉ hỗ trợ tài khoản mời bia. Vui lòng sử dụng tài khoản đó!");
             });
         }
         
