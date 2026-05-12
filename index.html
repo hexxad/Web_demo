@@ -278,9 +278,7 @@
     </form>
 
     <!-- Tin nhắn demo tài khoản mặc định -->
-
-
-    <div class="signup-redirect">
+        <div class="signup-redirect">
         Chưa có tài khoản? <a href="#" id="signupMockLink">Đăng ký ngay</a> <i class="fas fa-arrow-right"></i>
     </div>
 </div>
@@ -409,7 +407,7 @@
         if (forgotLink) {
             forgotLink.addEventListener('click', function(e) {
                 e.preventDefault();
-                showError(`🔑 Tvui lòng mời bia nếu quên`);
+                showError(`🔑 vui lòng liên hệ quản trị để mời bia trước`);
             });
         }
         
@@ -417,7 +415,7 @@
         if (signupMock) {
             signupMock.addEventListener('click', function(e) {
                 e.preventDefault();
-                showError("📝 Hiện tại chỉ hỗ trợ tài khoản mời bia. Vui lòng sử dụng tài khoản đó!");
+                showError("📝 Hiện tại chỉ hỗ trợ  tài khoản hay uốn bia");
             });
         }
         
