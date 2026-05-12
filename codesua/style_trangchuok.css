@@ -1,0 +1,296 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');
+:root{
+  --base-clr: #2196f3;
+  --line-clr: #2196f3;
+  --hover-clr: #18f52a;
+  --text-clr: white;
+  --accent-clr: #e6d00e;
+  --secondary-text-clr: #629e14;
+}
+*{
+  margin: 0;
+  padding: 0;
+}
+html{
+  font-family: Poppins, 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+body{
+  background-color: var(--base-clr);
+  color: var(--text-clr);
+  margin: 0;
+  padding: 0;
+}
+#layout{
+  display: grid;
+  grid-template-rows: auto 1fr;
+  height: 100vh;
+}
+#header{
+  display: grid;
+  grid-template-columns: 80px 150px 1fr;
+  grid-template-areas: "logo1 ten1 tensk1";
+  background-color: #ec1b95;
+  color: white;
+  text-align: center;
+  height: 80px;
+}
+#khungcontent{
+  height: calc(100vh - 120px);
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-areas: "menuview mainview";
+}
+#sidebar{
+  grid-area: menuview;
+  box-sizing: border-box;
+  border: none;
+  background-color: #2196f3;
+  height: calc(100vh - 90px);
+  transition: 300ms ease-in-out;
+  overflow-y: auto;          /* 👈 cho phép cuộn dọc */
+  text-wrap: nowrap;
+  cursor: pointer;
+}
+/* Tùy chỉnh thanh cuộn cho sidebar */
+#sidebar::-webkit-scrollbar {
+  width: 6px;
+}
+#sidebar::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 3px;
+}
+#sidebar::-webkit-scrollbar-thumb {
+  background: #888;
+  border-radius: 3px;
+}
+#sidebar::-webkit-scrollbar-thumb:hover {
+  background: #555;
+}
+
+#sidebar.close{
+  padding: 0;
+  width: 50px;
+}
+#mainbar{
+  grid-area: mainview;
+  background-color: white;
+  border-right: 10px solid #2196f3;
+  border-radius: 15px;
+  box-sizing: border-box;
+  overflow: hidden;
+  display: flex;
+}
+#mainbar iframe{
+  flex: 1;
+  width:100%;
+  height: 100%;
+  border: none;
+  display: block;
+}
+#logotruong{
+  grid-area: logo1;
+  height: 80px;
+  align-items: center;
+  background-color: #2196f3;
+}
+#tennt{
+  grid-area: ten1;
+  height: 80px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  justify-content: center;
+  gap: 10px;
+  font-weight: bold;
+  background-color: #2196f3;
+}
+#custom-underline {
+  position: relative;
+  display: inline-block;
+  text-decoration: none;
+  padding-bottom: 6px;
+}
+#custom-underline::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 60%;
+  height: 2px;
+  background-color: white;
+  transform: translateX(-50%);
+}
+#tensk{
+  grid-area: tensk1;
+  height: 80px;
+  display: flex;
+  flex-direction: column;
+  align-items:center;
+  background-color: #2196f3;
+  justify-content: center;
+}
+.menu-text1 {
+  font-family: "Arial", sans-serif;
+  font-weight: 600;
+  font-size: 16px;
+  color: white;
+  padding: 15px;
+  box-sizing:border-box;
+}
+.menu-text {
+  font-family: "Arial", sans-serif;
+  font-weight: 600;
+  font-size: 16px;
+  color: white;
+}
+.menu-link .menu-text {
+  color: white;
+  font-family: "Arial", sans-serif;
+  font-weight: 600;
+  font-size: 16px;
+  transition: all 0.3s;
+}
+.menu-link.active .menu-text {
+  color: #007bff;
+  font-weight: 700;
+}
+#sidebar ul{
+  list-style: none;
+}
+#sidebar > ul > li:first-child{
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 16px;
+}
+#sidebar a.active{
+  background-color: white;
+  color: black;
+  svg{
+    fill: black;
+  }
+}
+#sidebar a, #sidebar .dropdown-btn, #sidebar .logo{
+  border-radius: 0;
+  padding: .85em;
+  text-decoration: none;
+  color: var(--text-clr);
+  display: flex;
+  align-items: center;
+  gap: 1em;
+}
+.dropdown-btn{
+  width: 100%;
+  height:50px;
+  text-align: left;
+  background: none;
+  border: none;
+  font: inherit;
+  cursor: pointer;
+}
+#sidebar svg{
+  flex-shrink: 0;
+  fill: var(--text-clr);
+}
+#sidebar a span, #sidebar .dropdown-btn span{
+  flex-grow: 1;
+}
+#sidebar a:hover, #sidebar .dropdown-btn:hover{
+  background-color: var(--hover-clr);
+}
+#sidebar .sub-menu{
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: 300ms ease-in-out;
+  > div{
+    overflow: hidden;
+  }
+}
+#sidebar .sub-menu.show{
+  grid-template-rows: 1fr;
+}
+.dropdown-btn svg{
+  transition: 200ms ease;
+}
+.rotate svg:last-child{
+  rotate: 180deg;
+}
+/* Thụt lề cho các cấp menu con */
+#sidebar li > ul {
+  margin-left: 3px;
+}
+/* Giảm padding-left cho link trong sub-menu (cấp 2,3) */
+#sidebar .sub-menu a {
+  padding-left: 1.5em;
+}
+#toggle-btn{
+  margin-left: auto;
+  padding: 1em;
+  border: none;
+  border-radius: .5em;
+  background: none;
+  cursor: pointer;
+  svg{
+    transition: rotate 150ms ease;
+  }
+}
+#toggle-btn:hover{
+  background-color: var(--hover-clr);
+}
+@media(max-width: 800px){
+  #sidebar{
+    height: 60px;
+    width: 100%;
+    border-right: none;
+    border-top: 1px solid var(--line-clr);
+    padding: 0;
+    position: fixed;
+    top: unset;
+    bottom: 0;
+    > ul{
+      padding: 0;
+      display: grid;
+      grid-auto-columns: 60px;
+      grid-auto-flow: column;
+      align-items: center;
+      overflow-x: scroll;
+    }
+    ul li{
+      height: 100%;
+    }
+    ul a, ul .dropdown-btn{
+      width: 60px;
+      height: 60px;
+      padding: 0;
+      border-radius: 0;
+      justify-content: center;
+    }
+    ul li span, ul li:first-child, .dropdown-btn svg:last-child{
+      display: none;
+    }
+    ul li .sub-menu.show{
+      position: fixed;
+      bottom: 60px;
+      left: 0;
+      box-sizing: border-box;
+      height: 60px;
+      width: 100%;
+      background-color: var(--hover-clr);
+      border-top: 1px solid var(--line-clr);
+      display: flex;
+      justify-content: center;
+      > div{
+        overflow-x: auto;
+      }
+      li{
+        display: inline-flex;
+      }
+      a{
+        box-sizing: border-box;
+        padding: 1em;
+        width: auto;
+        justify-content: center;
+      }
+    }
+  }
+}

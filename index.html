@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Đăng nhập - Hệ thống</title>
+    <!-- Google Fonts & Font Awesome Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #f0f4fa 0%, #d9e2ef 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+        }
+
+        /* Card chính */
+        .login-card {
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(2px);
+            border-radius: 2rem;
+            box-shadow: 0 30px 50px -20px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(156, 180, 204, 0.2);
+            width: 100%;
+            max-width: 460px;
+            padding: 2.2rem 2rem 2.8rem;
+            transition: all 0.25s ease;
+        }
+
+        /* Tiêu đề */
+        .login-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .login-header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(115deg, #1e2f45, #1e4a76);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .login-header h1 i {
+            background: none;
+            -webkit-background-clip: unset;
+            color: #2563eb;
+            font-size: 1.9rem;
+        }
+        .login-header p {
+            color: #54708f;
+            margin-top: 10px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        /* Nhóm form */
+        .input-group {
+            margin-bottom: 1.5rem;
+            display: flex;
+            flex-direction: column;
+        }
+        .input-group label {
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #1f3a5f;
+            margin-bottom: 8px;
+            letter-spacing: 0.3px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .input-group label i {
+            color: #3a6ea5;
+            font-size: 0.95rem;
+            width: 18px;
+        }
+        .input-group input {
+            padding: 14px 18px;
+            font-size: 0.95rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 34px;
+            background-color: #ffffff;
+            transition: 0.2s;
+            outline: none;
+            font-weight: 500;
+            color: #0a2540;
+        }
+        .input-group input:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.15);
+            background-color: #fefeff;
+        }
+        .input-group input::placeholder {
+            color: #b9c3d8;
+            font-weight: 400;
+        }
+
+        /* Tuỳ chọn ghi nhớ + quên mật khẩu */
+        .login-options {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 0.8rem 0 1.8rem;
+            font-size: 0.85rem;
+        }
+        .checkbox {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #2c3e66;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        .checkbox input {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: #2563eb;
+        }
+        .forgot-link a {
+            text-decoration: none;
+            color: #3b82f6;
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: 0.2s;
+        }
+        .forgot-link a:hover {
+            text-decoration: underline;
+            color: #1e40af;
+        }
+
+        /* Nút đăng nhập */
+        .login-btn {
+            background: linear-gradient(100deg, #1f3a64, #2b4f7c);
+            width: 100%;
+            padding: 14px 0;
+            border: none;
+            border-radius: 40px;
+            font-size: 1rem;
+            font-weight: 700;
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 8px 18px rgba(0, 32, 64, 0.2);
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+        .login-btn:hover {
+            background: linear-gradient(100deg, #162d4e, #1f3e64);
+            transform: translateY(-1px);
+            box-shadow: 0 14px 26px rgba(0, 0, 0, 0.2);
+        }
+        .login-btn:active {
+            transform: translateY(1px);
+        }
+
+        /* thông báo lỗi */
+        .error-message {
+            background: #ffe8e7;
+            color: #b91c1c;
+            border-radius: 60px;
+            padding: 12px 18px;
+            font-size: 0.85rem;
+            margin-bottom: 1.4rem;
+            text-align: center;
+            border-left: 4px solid #ef4444;
+            display: none;
+            font-weight: 600;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .error-message i {
+            font-size: 1rem;
+        }
+
+        /* line đăng ký giả */
+        .signup-redirect {
+            text-align: center;
+            margin-top: 2rem;
+            border-top: 1px solid #eef2fa;
+            padding-top: 1.5rem;
+            font-size: 0.85rem;
+            color: #4a627a;
+        }
+        .signup-redirect a {
+            color: #2563eb;
+            font-weight: 700;
+            text-decoration: none;
+        }
+        .signup-redirect a:hover {
+            text-decoration: underline;
+        }
+
+        /* demo thông báo mật khẩu mặc định nhẹ nhàng */
+        .demo-hint {
+            background: #eef3ff;
+            border-radius: 30px;
+            padding: 10px 16px;
+            margin-top: 20px;
+            font-size: 0.75rem;
+            text-align: center;
+            color: #2c5282;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border: 1px solid #cddff5;
+        }
+        .demo-hint i {
+            font-size: 0.8rem;
+            color: #2b6cb0;
+        }
+
+        @media (max-width: 500px) {
+            .login-card {
+                padding: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="login-card">
+    <div class="login-header">
+        <h1>
+            <i class="fas fa-laptop-code"></i> 
+            Đăng nhập
+        </h1>
+        <p>Chào mừng bạn trở lại</p>
+    </div>
+
+    <!-- Khu vực hiển thị lỗi -->
+    <div id="errorMsg" class="error-message">
+        <i class="fas fa-circle-exclamation"></i> <span id="errorText">Sai tên đăng nhập hoặc mật khẩu</span>
+    </div>
+
+    <!-- Form đăng nhập -->
+    <form id="loginForm" action="javascript:void(0);">
+        <div class="input-group">
+            <label><i class="fas fa-user"></i> Tên đăng nhập</label>
+            <input type="text" id="username" placeholder="Nhập tài khoản" autocomplete="username" value="">
+        </div>
+        <div class="input-group">
+            <label><i class="fas fa-lock"></i> Mật khẩu</label>
+            <input type="password" id="password" placeholder="Nhập mật khẩu" autocomplete="current-password">
+        </div>
+
+        <div class="login-options">
+            <label class="checkbox">
+                <input type="checkbox" id="rememberCheck"> <span>Ghi nhớ đăng nhập</span>
+            </label>
+            <div class="forgot-link">
+                <a href="#" id="forgotPwdLink"><i class="fas fa-question-circle"></i> Quên mật khẩu?</a>
+            </div>
+        </div>
+
+        <button type="submit" class="login-btn" id="btnLogin">
+            <i class="fas fa-arrow-right-to-bracket"></i> Đăng nhập
+        </button>
+    </form>
+
+    <!-- Tin nhắn demo tài khoản mặc định -->
+    <div class="demo-hint">
+        <i class="fas fa-info-circle"></i> Tài khoản mặc định: <strong style="background:#d9e9ff; padding:2px 8px; border-radius:40px;">admin</strong> / <strong style="background:#d9e9ff; padding:2px 8px; border-radius:40px;">123456</strong>
+    </div>
+
+    <div class="signup-redirect">
+        Chưa có tài khoản? <a href="#" id="signupMockLink">Đăng ký ngay</a> <i class="fas fa-arrow-right"></i>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // --- TÀI KHOẢN MẶC ĐỊNH ---
+        const DEFAULT_USERNAME = "anhlongoi";
+        const DEFAULT_PASSWORD = "chieubiakhong";
+        
+        // DOM elements
+        const usernameInput = document.getElementById('username');
+        const passwordInput = document.getElementById('password');
+        const loginForm = document.getElementById('loginForm');
+        const errorDiv = document.getElementById('errorMsg');
+        const errorSpan = document.getElementById('errorText');
+        const rememberCheck = document.getElementById('rememberCheck');
+        const forgotLink = document.getElementById('forgotPwdLink');
+        const signupMock = document.getElementById('signupMockLink');
+
+        // Helper hiển thị lỗi
+        function showError(message) {
+            errorSpan.innerText = message;
+            errorDiv.style.display = 'flex';
+            // Tự động ẩn sau 3.5 giây
+            setTimeout(() => {
+                if (errorDiv.style.display === 'flex') {
+                    errorDiv.style.display = 'none';
+                }
+            }, 3500);
+        }
+
+        function hideError() {
+            errorDiv.style.display = 'none';
+        }
+
+        // Lưu trạng thái ghi nhớ (lưu username thuần túy, không lưu mật khẩu vì bảo mật demo)
+        function saveRememberedUser(username) {
+            if (rememberCheck.checked) {
+                localStorage.setItem('rememberedUser', username);
+                localStorage.setItem('rememberFlag', 'true');
+            } else {
+                localStorage.removeItem('rememberedUser');
+                localStorage.setItem('rememberFlag', 'false');
+            }
+        }
+
+        // Tải lại username nếu có ghi nhớ
+        function loadRememberedUser() {
+            const flag = localStorage.getItem('rememberFlag');
+            if (flag === 'true') {
+                const savedUser = localStorage.getItem('rememberedUser');
+                if (savedUser) {
+                    usernameInput.value = savedUser;
+                    rememberCheck.checked = true;
+                    // không tự động điền mật khẩu vì bảo mật, nhưng có thể focus
+                    passwordInput.value = '';   // an toàn: để trống mật khẩu nhập lại
+                }
+            } else {
+                rememberCheck.checked = false;
+                usernameInput.value = '';
+            }
+        }
+
+        // Xử lý đăng nhập chính với tài khoản mặc định admin / 123456
+        function handleLogin(event) {
+            if (event) event.preventDefault();
+            
+            const enteredUsername = usernameInput.value.trim();
+            const enteredPassword = passwordInput.value;  // mật khẩu không trim để chính xác tuyệt đối (123456)
+            
+            // Kiểm tra rỗng cơ bản
+            if (enteredUsername === "" || enteredPassword === "") {
+                showError("❌ Vui lòng nhập đầy đủ tên đăng nhập và mật khẩu!");
+                return;
+            }
+            
+            // So sánh với tài khoản mặc định (phân biệt chữ hoa/thường, admin viết thường)
+            if (enteredUsername === DEFAULT_USERNAME && enteredPassword === DEFAULT_PASSWORD) {
+                // Đăng nhập thành công
+                hideError();
+                // Lưu lại nếu checkbox ghi nhớ được tick (chỉ lưu username)
+                if (rememberCheck.checked) {
+                    localStorage.setItem('rememberedUser', enteredUsername);
+                    localStorage.setItem('rememberFlag', 'true');
+                } else {
+                    localStorage.removeItem('rememberedUser');
+                    localStorage.setItem('rememberFlag', 'false');
+                }
+                // CHUYỂN HƯỚNG SANG trangchu.html
+                window.location.href = "./codesua/trangchu.html";
+            } else {
+                // Sai tài khoản hoặc mật khẩu
+                showError("⚠️ Sai tên đăng nhập hoặc mật khẩu!");
+                // Xóa mật khẩu để nhập lại (thân thiện)
+                passwordInput.value = "";
+                passwordInput.focus();
+            }
+        }
+        
+        // Sự kiện submit form
+        loginForm.addEventListener('submit', handleLogin);
+        
+        // Bắt sự kiện click nút đăng nhập (đề phòng)
+        const btnLogin = document.getElementById('btnLogin');
+        if (btnLogin) btnLogin.addEventListener('click', handleLogin);
+        
+        // Enter ở cả 2 ô input
+        usernameInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                handleLogin();
+            }
+        });
+        passwordInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                handleLogin();
+            }
+        });
+        
+        // Tải lại ghi nhớ username nếu có (không tự động mật khẩu)
+        loadRememberedUser();
+        
+        // Xử lý quên mật khẩu: thông báo tài khoản mặc định
+        if (forgotLink) {
+            forgotLink.addEventListener('click', function(e) {
+                e.preventDefault();
+                showError(`🔑 Tài khoản mặc định: ${DEFAULT_USERNAME} / ${DEFAULT_PASSWORD} (vui lòng liên hệ quản trị nếu quên)`);
+            });
+        }
+        
+        // Xử lý đăng ký (demo)
+        if (signupMock) {
+            signupMock.addEventListener('click', function(e) {
+                e.preventDefault();
+                showError("📝 Hiện tại chỉ hỗ trợ đăng nhập với tài khoản mặc định: admin / 123456. Vui lòng sử dụng tài khoản đó!");
+            });
+        }
+        
+        // Thêm hint trực quan nếu người dùng nhập sai có thể nhấn vào demo-hint cũng fill thử
+        const demoHintDiv = document.querySelector('.demo-hint');
+        if (demoHintDiv) {
+            demoHintDiv.style.cursor = "pointer";
+            demoHintDiv.addEventListener('click', function() {
+                usernameInput.value = DEFAULT_USERNAME;
+                passwordInput.value = DEFAULT_PASSWORD;
+                // Ẩn lỗi nếu đang hiện
+                hideError();
+                // Tùy chọn: focus vào nút
+                passwordInput.focus();
+            });
+        }
+        
+        // Nếu người dùng thay đổi checkbox, nếu bỏ ghi nhớ thì xóa local username
+        rememberCheck.addEventListener('change', function() {
+            if (!rememberCheck.checked) {
+                localStorage.removeItem('rememberedUser');
+                localStorage.setItem('rememberFlag', 'false');
+            } else {
+                // nếu tick và đang có username hợp lệ, lưu lại
+                const curUser = usernameInput.value.trim();
+                if (curUser) {
+                    localStorage.setItem('rememberedUser', curUser);
+                    localStorage.setItem('rememberFlag', 'true');
+                }
+            }
+        });
+        
+        // Khi người dùng nhập username mới, nếu đang ở chế độ ghi nhớ có thể lưu lại
+        usernameInput.addEventListener('blur', function() {
+            if (rememberCheck.checked) {
+                const curUser = usernameInput.value.trim();
+                if (curUser) {
+                    localStorage.setItem('rememberedUser', curUser);
+                } else {
+                    localStorage.removeItem('rememberedUser');
+                }
+            }
+        });
+    })();
+</script>
+</body>
+</html>

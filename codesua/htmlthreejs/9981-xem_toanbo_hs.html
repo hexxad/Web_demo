@@ -1,0 +1,1476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Cấu tạo hộp số - Bản cập nhật</title>
+  <style>
+    body { margin:0; padding:0; overflow:hidden; background:#ffffff; }
+    canvas { display:block; }
+    #tooltip {
+      position: absolute;
+      padding:4px 8px;
+      background: rgba(0,0,0,0.7);
+      color: rgb(255, 255, 255);
+      font-size:16px;
+      border-radius:3px;
+      pointer-events: none;
+      display: none;
+      z-index:100;
+    }
+    
+
+    #guiButtons {
+  position: absolute;
+  top: 10px;
+  left: 20px;
+  z-index: 200;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 6px;
+  background: transparent;
+  padding: 5px;
+}
+
+button { 
+  margin: 0; 
+  padding: 6px 12px; 
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  color: #000000;
+  font-weight: 500;
+  font-size: 13px;
+  transition: all 0.2s;
+  white-space: nowrap; 
+}
+
+
+    button:hover {
+      background: #e8e8e8;
+      border-color: #aaa;
+    }
+    .view-menu-container {
+      position: relative;
+      display: inline-block;
+    }
+    .view-menu-btn {
+      font-size: 14px !important;
+      width: auto !important;
+      padding: 6px 12px !important;
+      gap: 6px;
+    }
+    .view-menu-btn:hover {
+      background: #e8e8e8;
+    }
+    .view-dropdown {
+      position: absolute;
+      left: 0;
+      top: 100%;
+      margin-top: 4px;
+      background: #ffffff;
+      border-radius: 8px;
+      padding: 5px 0;
+      min-width: 110px;
+      display: none;
+      flex-direction: column;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      z-index: 210;
+      border: 1px solid #e0e0e0;
+    }
+    .view-dropdown button {
+      background: transparent;
+      text-align: left;
+      padding: 8px 12px;
+      margin: 0;
+      border-radius: 0;
+      width: 100%;
+      border: none;
+      border-bottom: 1px solid #f0f0f0;
+    }
+    .view-dropdown button:last-child {
+      border-bottom: none;
+    }
+    .view-dropdown button:hover {
+      background: #f5f5f5;
+    }
+    .view-menu-container:hover .view-dropdown {
+      display: flex;
+    }
+    #infoOverlay{
+      position:absolute; inset:0; background:#fff;
+      display:none; z-index:300;
+    }
+    #infoOverlay iframe{
+      width:100%; height:100%; border:none;
+    }
+    .menu-item {
+      padding:8px 12px;
+      cursor:pointer;
+    }
+    .menu-item:hover {
+      background:#f0f0f0;
+    }
+    /* Bảng điều khiển mặt cắt custom */
+    .gui-container {
+      position: absolute;
+      top: 70px;
+      right: 10px;
+      z-index: 250;
+      background: #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+      padding: 15px;
+      width: 280px;
+      font-family: sans-serif;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .gui-container.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(20px);
+    }
+    .custom-control-title {
+      font-weight: bold;
+      font-size: 14px;
+      margin-bottom: 15px;
+      text-align: center;
+      color: #333;
+      border-bottom: 1px solid #e0e0e0;
+      padding-bottom: 8px;
+    }
+    .slider-group {
+      margin-bottom: 15px;
+    }
+    .slider-label-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 5px;
+      font-size: 12px;
+      color: #555;
+    }
+    .slider-label-row span:first-child {
+      font-weight: 500;
+    }
+    .slider-label-row span:last-child {
+      cursor: ns-resize;
+      background: #f5f5f5;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-family: monospace;
+      font-size: 12px;
+      transition: background 0.2s;
+    }
+    .slider-label-row span:last-child:hover {
+      background: #e8e8e8;
+    }
+    .custom-slider {
+      width: 100%;
+      height: 6px;
+      border-radius: 3px;
+      background: #e0e0e0;
+      cursor: pointer;
+      accent-color: #4caf50;
+    }
+    .custom-slider:hover {
+      opacity: 0.9;
+    }
+    .checkbox-row {
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .checkbox-row input {
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+    .checkbox-row label {
+      font-size: 12px;
+      color: #555;
+      cursor: pointer;
+    }
+    .custom-btn {
+      width: 100%;
+      padding: 6px 12px;
+      margin-top: 5px;
+      background: #f5f5f5;
+      border: 1px solid #d0d0d0;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+      color: #333;
+      transition: all 0.2s;
+    }
+    .custom-btn:hover {
+      background: #e8e8e8;
+    }
+    hr {
+      margin: 15px 0;
+      border: none;
+      border-top: 1px solid #e0e0e0;
+    }
+    .toggle-gui-btn {
+      position: absolute;
+      top: 10px;
+      right: 60px;
+      z-index: 260;
+      background: #f5f5f5;
+      color: #333;
+      border: 1px solid #d0d0d0;
+      border-radius: 20px;
+      padding: 6px 14px;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      transition: background 0.2s;
+    }
+    .toggle-gui-btn:hover {
+      background: #e8e8e8;
+    }
+
+ /* _-----------------nút back style */
+/* Nút back hình tròn khi mở iframe */
+#backBtn {
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+     
+}
+#backBtn:hover {
+    background: rgba(255, 255, 255, 0.9);
+    transform: scale(1.1);
+    border-color: #007bff;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.25);
+}
+#backBtn:active {
+    transform: scale(0.95);
+}
+
+/* Style cho notification */
+#customNotification {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: rgba(0,0,0,0.85);
+    color: #fff;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-family: sans-serif;
+    font-size: 14px;
+    z-index: 1000;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+    max-width: 350px;
+    text-align: center;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    border-left: 4px solid #ff9800;
+}
+  </style>
+</head>
+<body>
+<div id="guiButtons">
+   <!-- <button id="resetCamBtn" title="Nhấn để xem toàn bộ">🔍 Fresh góc nhìn</button>  -->
+  <button id="resetCamBtn" class="tool-btn" title="Nhấn để xem toàn bộ">
+    <img src="icone/fitzoom.png" style="width: 40px; height: 40px;" alt="Reset">
+   </button>
+
+   <!-- <button id="nla1" title="Xem tháo rã">💥 Xem Explore</button> -->
+    <button id="nla1" class="tool-btn" title="Xem tháo rã">
+    <img src="icone/no.png" style="width: 40px; height: 40px;" alt="Reset">
+   </button>
+    
+    <!-- <button id="resetBtn" title="Reset vị trí các chi tiết">🔄 Reset vị trí</button>  -->
+   <button id="resetBtn" class="tool-btn" title="Reset vị trí các chi tiết">
+    <img src="icone/reset.png" style="width: 40px; height: 40px;" alt="Reset">
+   </button>
+
+    <!-- <button id="showAllBtn" title="Hiện lại tất cả chi tiết">👁️ Hiện tất cả</button> -->
+    <button id="showAllBtn" class="tool-btn" title="Hiện lại tất cả chi tiết">
+    <img src="icone/oclot.png" style="width: 40px; height: 40px;" alt="Reset">
+   </button>
+    
+    <button id="toggleGridBtn" title="Bật/Tắt lưới nền">🔲 Grid (Bật)</button>
+    <div class="view-menu-container">
+      <!-- <button class="view-menu-btn" title="Chọn góc nhìn">🎥 View</button> -->
+       <button  class="view-menu-btn" title="Chọn góc nhìn">
+      <img src="icone/gocnhin.png" style="width: 40px; height: 40px;" alt="Reset">
+   </button>
+      <div class="view-dropdown">
+      
+        <button  id="viewFrontBtn" title="Nhìn từ phía trước">
+      <img src="icone/viewtop.png" style="width: 40px; height: 40px;" alt="Reset">
+   </button>
+
+   <button  id="viewLeftBtn" title="Nhìn từ bên trái">
+      <img src="icone/viewtop.png" style="width: 40px; height: 40px;" alt="Reset">
+   </button>
+
+   <button  id="viewTopBtn" title="Nhìn từ trên xuống">
+      <img src="icone/viewtop.png" style="width: 40px; height: 40px;" alt="Reset">
+   </button>
+
+
+      </div>
+    </div>
+  </div> 
+  
+  <div id="contextMenu" style="
+      position:absolute;
+      background:white;
+      border:1px solid #ccc;
+      border-radius:6px;
+      box-shadow:0 2px 10px rgba(0,0,0,0.2);
+      display:none;
+      z-index:999;
+      font-size:14px;
+    ">
+    <div class="menu-item" id="hideOne">Ẩn chi tiết này</div>
+    <div class="menu-item" id="hideOthers">Ẩn các chi tiết khác</div>
+    <!-- MENU MỚI: Trong suốt / Hiện rỗ -->
+    <div class="menu-item" id="toggleTransparent">🔮 Trong suốt / Hiện rỗ</div>
+    <div class="menu-item" id="showAllBtn1">Hiện tất cả</div>
+    <div class="menu-item" id="xemchitiet">📄 Xem thông tin chi tiết</div>
+     
+  </div>
+
+  <div id="tooltip"></div>
+  <!-- làm nút back -->
+<button id="backBtn" title="Trở lại" style="position:fixed;bottom:20px;left:20px;width:30px;height:30px;border-radius:50%;display:none;cursor:pointer;z-index:400;border:2px solid #333;background:rgba(255,255,255,0.5);backdrop-filter:blur(5px);padding:0;display:flex;align-items:center;justify-content:center">
+    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M19 12H5M12 19l-7-7 7-7"/>
+    </svg>
+</button>
+  <div id="infoOverlay">
+    <iframe id="infoFrame"></iframe>
+  </div>
+
+  <!-- Nút bật/tắt controls GUI -->
+  <button id="toggleGuiBtn" class="toggle-gui-btn" title="Bật/Tắt bảng điều khiển mặt cắt">⚙️</button>
+  <div id="guiPanelContainer" class="gui-container"></div>
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./nguonthreejs/build/three.module.js",
+      "three/addons/": "./nguonthreejs/jsm/"
+    }
+  }
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { TransformControls } from 'three/addons/controls/TransformControls.js';
+    import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
+    import { PMREMGenerator } from 'three';
+    
+    // ========= DANH SÁCH CHI TIẾT CÓ NỘI DUNG HTML =========
+    const detailPages = {
+      "Vỏ_bộ_chia": "../htmlnopidung/Noidung_hopchiaso.html",
+      "Vỏ_hộp_số": "../htmlnopidung/Noidung_hopsochinh.html",
+      "Nắp_hộp_số": "../htmlnopidung/Noidung_naphopso.html"
+
+      // Thêm các mapping tên chi tiết -> file HTML tương ứng ở đây
+    };
+    
+    let hiddenMeshes = new Set();
+    let scene, camera, renderer, controls;
+    let raycaster = new THREE.Raycaster();
+    let mouse = new THREE.Vector2();
+    let tooltip = document.getElementById('tooltip');
+    let draggableMeshes = [];
+
+    let contextMenu = document.getElementById('contextMenu');
+    let currentRightClicked = null;
+    contextMenu.addEventListener('click', e => e.stopPropagation());
+
+    let rootGroup = new THREE.Group();
+    let mixer = null;
+    let actionMap = {};
+    const EXPLODED_NAME = "nla1";
+    const BANDAU_NAME = "hinh2";
+    let transformControl;
+    let parts = []; 
+
+    let planes = []; 
+    let planeObjects = []; 
+    let planeHelpers = []; 
+    let stencilSubGroups = [[], [], []];
+
+    let hoveredMesh = null; 
+    let selectedMesh = null;
+    let isDragging = false;
+    
+    // GUI container
+    let guiContainer = null;
+    let isGuiVisible = true;
+    
+    // Grid helper
+    let gridHelper = null;
+    let gridVisible = true;
+    
+    // Tham số mặt phẳng
+    const params = {
+      planeX: { constant: 10, negated: false, displayHelper: true },
+      planeY: { constant: 10, negated: false, displayHelper: true },
+      planeZ: { constant: 10,  negated: true, displayHelper: true }
+    };
+    
+    // Hàm hiển thị thông báo
+    function showNotification(message, duration = 3000) {
+      let notification = document.getElementById('customNotification');
+      if (!notification) {
+        notification = document.createElement('div');
+        notification.id = 'customNotification';
+        document.body.appendChild(notification);
+      }
+      
+      notification.textContent = message;
+      notification.style.opacity = '1';
+      
+      setTimeout(() => {
+        notification.style.opacity = '0';
+      }, duration);
+    }
+    
+    // Hàm cập nhật slider và display value
+    function updateSliderValue(sliderId, value) {
+      const slider = document.getElementById(sliderId);
+      if (slider) slider.value = value;
+    }
+    
+    function updateDisplayValue(valueId, value) {
+      const span = document.getElementById(valueId);
+      if (span) span.innerText = value.toFixed(3);
+    }
+    
+    // Hàm tạo custom slider với scroll wheel và double click
+    function createSmartSlider(elementId, sliderId, step, minVal, maxVal, onChangeCallback) {
+      const valueSpan = document.getElementById(elementId);
+      const slider = document.getElementById(sliderId);
+      if (!valueSpan || !slider) return;
+      
+      let currentValue = parseFloat(slider.value);
+      let wheelTimeout = null;
+      
+      valueSpan.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        
+        let deltaStep = step;
+        if (e.deltaMode === 1) {
+          deltaStep = step * Math.abs(e.deltaY);
+        }
+        
+        const delta = e.deltaY > 0 ? -deltaStep : deltaStep;
+        let newValue = currentValue + delta;
+        newValue = Math.max(minVal, Math.min(maxVal, newValue));
+        newValue = parseFloat(newValue.toFixed(5));
+        
+        if (newValue !== currentValue) {
+          currentValue = newValue;
+          slider.value = newValue;
+          valueSpan.innerText = newValue.toFixed(3);
+          slider.dispatchEvent(new Event('input'));
+          
+          valueSpan.style.transform = 'scale(1.05)';
+          clearTimeout(wheelTimeout);
+          wheelTimeout = setTimeout(() => {
+            valueSpan.style.transform = '';
+          }, 100);
+        }
+      }, { passive: false });
+      
+      valueSpan.addEventListener('dblclick', (e) => {
+        e.stopPropagation();
+        const newVal = prompt(`Nhập giá trị cho mặt phẳng (${minVal} → ${maxVal}):`, currentValue);
+        if (newVal !== null) {
+          let num = parseFloat(newVal);
+          if (!isNaN(num)) {
+            num = Math.max(minVal, Math.min(maxVal, num));
+            num = parseFloat(num.toFixed(5));
+            currentValue = num;
+            slider.value = num;
+            valueSpan.innerText = num.toFixed(3);
+            slider.dispatchEvent(new Event('input'));
+          } else {
+            alert('Vui lòng nhập số hợp lệ!');
+          }
+        }
+      });
+      
+      slider.addEventListener('input', () => {
+        currentValue = parseFloat(slider.value);
+        valueSpan.innerText = currentValue.toFixed(3);
+        if (onChangeCallback) onChangeCallback(currentValue);
+      });
+      
+      valueSpan.style.cursor = 'ns-resize';
+      valueSpan.title = '🖱️ Lăn chuột để thay đổi | ⏎ Double-click để nhập số';
+      valueSpan.style.transition = 'transform 0.1s';
+      
+      return { getValue: () => currentValue, setValue: (v) => { currentValue = v; slider.value = v; valueSpan.innerText = v.toFixed(3); } };
+    }
+    
+    function buildCustomGUI() {
+      let container = document.getElementById('guiPanelContainer');
+      if (!container) {
+        container = document.createElement('div');
+        container.id = 'guiPanelContainer';
+        container.className = 'gui-container';
+        document.body.appendChild(container);
+      }
+      guiContainer = container;
+      
+      container.innerHTML = '';
+      
+      const title = document.createElement('div');
+      title.className = 'custom-control-title';
+      title.textContent = 'Điều khiển mặt cắt';
+      container.appendChild(title);
+      
+      // Mặt phẳng X
+      const xGroup = document.createElement('div');
+      xGroup.className = 'slider-group';
+      const xLabelRow = document.createElement('div');
+      xLabelRow.className = 'slider-label-row';
+      xLabelRow.innerHTML = '<span>📐 Mặt phẳng X</span><span id="valueX">' + params.planeX.constant.toFixed(3) + '</span>';
+      xGroup.appendChild(xLabelRow);
+      const xSlider = document.createElement('input');
+      xSlider.type = 'range';
+      xSlider.id = 'sliderX';
+      xSlider.className = 'custom-slider';
+      xSlider.min = -2;
+      xSlider.max = 5;
+      xSlider.step = 0.0005;
+      xSlider.value = params.planeX.constant;
+      xSlider.addEventListener('input', (e) => {
+        const val = parseFloat(e.target.value);
+        document.getElementById('valueX').innerText = val.toFixed(3);
+        planes[0].constant = val;
+        params.planeX.constant = val;
+      });
+      xGroup.appendChild(xSlider);
+      container.appendChild(xGroup);
+      
+      const xHelperDiv = document.createElement('div');
+      xHelperDiv.className = 'checkbox-row';
+      xHelperDiv.innerHTML = '<input type="checkbox" id="helperX"> <label>🔲 Hiện mặt phẳng X</label>';
+      const xHelperCheck = xHelperDiv.querySelector('input');
+      xHelperCheck.checked = params.planeX.displayHelper;
+      xHelperCheck.addEventListener('change', (e) => {
+        params.planeX.displayHelper = e.target.checked;
+        if (planeHelpers[0]) planeHelpers[0].visible = e.target.checked;
+      });
+      container.appendChild(xHelperDiv);
+      
+      const xNegateBtn = document.createElement('button');
+      xNegateBtn.textContent = '🔄 Đảo chiều mặt phẳng X';
+      xNegateBtn.className = 'custom-btn';
+      xNegateBtn.onclick = () => {
+        planes[0].negate();
+        params.planeX.constant = planes[0].constant;
+        params.planeX.negated = !params.planeX.negated;
+        updateSliderValue('sliderX', planes[0].constant);
+        updateDisplayValue('valueX', planes[0].constant);
+      };
+      container.appendChild(xNegateBtn);
+      
+      // Mặt phẳng Y
+      const yGroup = document.createElement('div');
+      yGroup.className = 'slider-group';
+      yGroup.style.marginTop = '15px';
+      const yLabelRow = document.createElement('div');
+      yLabelRow.className = 'slider-label-row';
+      yLabelRow.innerHTML = '<span>📐 Mặt phẳng Y</span><span id="valueY">' + params.planeY.constant.toFixed(3) + '</span>';
+      yGroup.appendChild(yLabelRow);
+      const ySlider = document.createElement('input');
+      ySlider.type = 'range';
+      ySlider.id = 'sliderY';
+      ySlider.className = 'custom-slider';
+      ySlider.min = -2;
+      ySlider.max = 5;
+      ySlider.step = 0.0005;
+      ySlider.value = params.planeY.constant;
+      ySlider.addEventListener('input', (e) => {
+        const val = parseFloat(e.target.value);
+        document.getElementById('valueY').innerText = val.toFixed(3);
+        planes[1].constant = val;
+        params.planeY.constant = val;
+      });
+      yGroup.appendChild(ySlider);
+      container.appendChild(yGroup);
+      
+      const yHelperDiv = document.createElement('div');
+      yHelperDiv.className = 'checkbox-row';
+      yHelperDiv.innerHTML = '<input type="checkbox" id="helperY"> <label>🔲 Hiện mặt phẳng Y</label>';
+      const yHelperCheck = yHelperDiv.querySelector('input');
+      yHelperCheck.checked = params.planeY.displayHelper;
+      yHelperCheck.addEventListener('change', (e) => {
+        params.planeY.displayHelper = e.target.checked;
+        if (planeHelpers[1]) planeHelpers[1].visible = e.target.checked;
+      });
+      container.appendChild(yHelperDiv);
+      
+      const yNegateBtn = document.createElement('button');
+      yNegateBtn.textContent = '🔄 Đảo chiều mặt phẳng Y';
+      yNegateBtn.className = 'custom-btn';
+      yNegateBtn.onclick = () => {
+        planes[1].negate();
+        params.planeY.constant = planes[1].constant;
+        params.planeY.negated = !params.planeY.negated;
+        updateSliderValue('sliderY', planes[1].constant);
+        updateDisplayValue('valueY', planes[1].constant);
+      };
+      container.appendChild(yNegateBtn);
+      
+      // Mặt phẳng Z
+      const zGroup = document.createElement('div');
+      zGroup.className = 'slider-group';
+      zGroup.style.marginTop = '15px';
+      const zLabelRow = document.createElement('div');
+      zLabelRow.className = 'slider-label-row';
+      zLabelRow.innerHTML = '<span>📐 Mặt phẳng Z</span><span id="valueZ">' + params.planeZ.constant.toFixed(3) + '</span>';
+      zGroup.appendChild(zLabelRow);
+      const zSlider = document.createElement('input');
+      zSlider.type = 'range';
+      zSlider.id = 'sliderZ';
+      zSlider.className = 'custom-slider';
+      zSlider.min = -2;
+      zSlider.max = 5;
+      zSlider.step = 0.0005;
+      zSlider.value = params.planeZ.constant;
+      zSlider.addEventListener('input', (e) => {
+        const val = parseFloat(e.target.value);
+        document.getElementById('valueZ').innerText = val.toFixed(3);
+        planes[2].constant = val;
+        params.planeZ.constant = val;
+      });
+      zGroup.appendChild(zSlider);
+      container.appendChild(zGroup);
+      
+      const zHelperDiv = document.createElement('div');
+      zHelperDiv.className = 'checkbox-row';
+      zHelperDiv.innerHTML = '<input type="checkbox" id="helperZ"> <label>🔲 Hiện helper Z</label>';
+      const zHelperCheck = zHelperDiv.querySelector('input');
+      zHelperCheck.checked = params.planeZ.displayHelper;
+      zHelperCheck.addEventListener('change', (e) => {
+        params.planeZ.displayHelper = e.target.checked;
+        if (planeHelpers[2]) planeHelpers[2].visible = e.target.checked;
+      });
+      container.appendChild(zHelperDiv);
+      
+      const zNegateBtn = document.createElement('button');
+      zNegateBtn.textContent = '🔄 Đảo chiều Z mặt phẳng';
+      zNegateBtn.className = 'custom-btn';
+      zNegateBtn.onclick = () => {
+        planes[2].negate();
+        params.planeZ.constant = planes[2].constant;
+        params.planeZ.negated = !params.planeZ.negated;
+        updateSliderValue('sliderZ', planes[2].constant);
+        updateDisplayValue('valueZ', planes[2].constant);
+      };
+      container.appendChild(zNegateBtn);
+      
+      createSmartSlider('valueX', 'sliderX', 0.0005, -2, 5);
+      createSmartSlider('valueY', 'sliderY', 0.0005, -2, 5);
+      createSmartSlider('valueZ', 'sliderZ', 0.0005, -2, 5);
+      
+      const separator = document.createElement('hr');
+      container.appendChild(separator);
+      
+      const resetPlanesBtn = document.createElement('button');
+      resetPlanesBtn.textContent = '🔄 Reset tất cả mặt phẳng về 10';
+      resetPlanesBtn.className = 'custom-btn';
+      resetPlanesBtn.onclick = () => {
+        planes[0].constant = 10;
+        planes[1].constant = 10;
+        planes[2].constant = 10;
+        params.planeX.constant = 10;
+        params.planeY.constant = 10;
+        params.planeZ.constant = 10;
+        updateSliderValue('sliderX', 10);
+        updateSliderValue('sliderY', 10);
+        updateSliderValue('sliderZ', 10);
+        updateDisplayValue('valueX', 10);
+        updateDisplayValue('valueY', 10);
+        updateDisplayValue('valueZ', 10);
+      };
+      container.appendChild(resetPlanesBtn);
+      
+      const note = document.createElement('div');
+      note.style.cssText = 'margin-top: 12px; font-size: 10px; color: #888; text-align: center; border-top: 1px solid #e0e0e0; padding-top: 8px;';
+      note.innerHTML = '💡 Lăn chuột lên/xuống để tinh chỉnh | ⏎ Double-click để nhập số trực tiếp';
+      container.appendChild(note);
+    }
+    
+    function setControlsOff() {
+      params.planeX.constant = 10;
+      params.planeX.negated = false;
+      params.planeX.displayHelper = false;
+      planes[0].constant = 10;
+      
+      params.planeY.constant = 10;
+      params.planeY.negated = false;
+      params.planeY.displayHelper = false;
+      planes[1].constant = 10;
+     
+      params.planeZ.constant = 10;
+      params.planeZ.negated = false;
+      params.planeZ.displayHelper = false;
+      planes[2].constant = 10;
+      
+      planeHelpers[0].visible = false;
+      planeHelpers[1].visible = false;
+      planeHelpers[2].visible = false;
+      
+      updateSliderValue('sliderX', 10);
+      updateSliderValue('sliderY', 10);
+      updateSliderValue('sliderZ', 10);
+      updateDisplayValue('valueX', 10);
+      updateDisplayValue('valueY', 10);
+      updateDisplayValue('valueZ', 10);
+      
+      const helperX = document.getElementById('helperX');
+      const helperY = document.getElementById('helperY');
+      const helperZ = document.getElementById('helperZ');
+      if (helperX) helperX.checked = false;
+      if (helperY) helperY.checked = false;
+      if (helperZ) helperZ.checked = false;
+    }
+    
+    function setControlsOn() {
+      params.planeX.constant = 2.1;
+      params.planeX.negated = false;
+      params.planeX.displayHelper = false;
+      planes[0].constant = 2.1;
+     
+      params.planeY.constant = 1.3;
+      params.planeY.negated = false;
+      params.planeY.displayHelper = false;
+      planes[1].constant = 1.3;
+      
+      params.planeZ.constant = 1;
+      params.planeZ.negated = true;
+      params.planeZ.displayHelper = false;
+      planes[2].constant = 1;
+      
+      planeHelpers[0].visible = false;
+      planeHelpers[1].visible = false;
+      planeHelpers[2].visible = false;
+      
+      updateSliderValue('sliderX', 2.1);
+      updateSliderValue('sliderY', 1.3);
+      updateSliderValue('sliderZ', 1);
+      updateDisplayValue('valueX', 2.1);
+      updateDisplayValue('valueY', 1.3);
+      updateDisplayValue('valueZ', 1);
+      
+      const helperX = document.getElementById('helperX');
+      const helperY = document.getElementById('helperY');
+      const helperZ = document.getElementById('helperZ');
+      if (helperX) helperX.checked = false;
+      if (helperY) helperY.checked = false;
+      if (helperZ) helperZ.checked = false;
+    }
+    
+    function toggleGUIVisibility() {
+      const panelDiv = document.getElementById('guiPanelContainer');
+      const toggleBtn = document.getElementById('toggleGuiBtn');
+      if (isGuiVisible) {
+        if (panelDiv) panelDiv.classList.add('hidden');
+        setControlsOff();
+        toggleBtn.innerHTML = '🔘 Bật mặt cắt';
+        isGuiVisible = false;
+      } else {
+        if (panelDiv) panelDiv.classList.remove('hidden');
+        setControlsOn();
+        toggleBtn.innerHTML = '🔘 Tắt mặt cắt';
+        isGuiVisible = true;
+      }
+    }
+
+    function setView(position) {
+      const box = new THREE.Box3().setFromObject(rootGroup);
+      const center = box.getCenter(new THREE.Vector3());
+      const size = box.getSize(new THREE.Vector3());
+      const maxDim = Math.max(size.x, size.y, size.z);
+      
+      let dir = new THREE.Vector3();
+      switch(position) {
+        case 'front': dir.set(0, 0, 1); break;
+        case 'left': dir.set(-1, 0, 0); break;
+        case 'top': dir.set(0, 1, 0); break;
+        default: dir.set(0, 0, 1);
+      }
+      
+      const distance = maxDim * 1.5;
+      const newPosition = center.clone().add(dir.multiplyScalar(distance));
+      
+      const startPosition = camera.position.clone();
+      const startTarget = controls.target.clone();
+      const endPosition = newPosition;
+      const endTarget = center.clone();
+      
+      const duration = 500;
+      const startTime = performance.now();
+      
+      function animateCamera(now) {
+        const elapsed = now - startTime;
+        const t = Math.min(elapsed / duration, 1);
+        const ease = 1 - Math.pow(1 - t, 3);
+        
+        camera.position.lerpVectors(startPosition, endPosition, ease);
+        controls.target.lerpVectors(startTarget, endTarget, ease);
+        controls.update();
+        
+        if (t < 1) {
+          requestAnimationFrame(animateCamera);
+        }
+      }
+      
+      requestAnimationFrame(animateCamera);
+    }
+    
+    function createPlaneStencilGroup(geometry, plane, renderOrder) {
+      const group = new THREE.Group();
+      const baseMat = new THREE.MeshBasicMaterial();
+      baseMat.depthWrite = false;
+      baseMat.depthTest = false;
+      baseMat.colorWrite = false;
+      baseMat.stencilWrite = true;
+      baseMat.stencilFunc = THREE.AlwaysStencilFunc;
+
+      const mat0 = baseMat.clone();
+      mat0.side = THREE.BackSide;
+      mat0.clippingPlanes = [plane];
+      mat0.stencilFail = THREE.IncrementWrapStencilOp;
+      mat0.stencilZFail = THREE.IncrementWrapStencilOp;
+      mat0.stencilZPass = THREE.IncrementWrapStencilOp;
+
+      const mesh0 = new THREE.Mesh(geometry, mat0);
+      mesh0.renderOrder = renderOrder;
+      mesh0.raycast = () => {};
+
+      group.add(mesh0);
+
+      const mat1 = baseMat.clone();
+      mat1.side = THREE.FrontSide;
+      mat1.clippingPlanes = [plane];
+      mat1.stencilFail = THREE.DecrementWrapStencilOp;
+      mat1.stencilZFail = THREE.DecrementWrapStencilOp;
+      mat1.stencilZPass = THREE.DecrementWrapStencilOp;
+
+      const mesh1 = new THREE.Mesh(geometry, mat1);
+      mesh1.renderOrder = renderOrder;
+      mesh1.raycast = () => {};
+
+      group.add(mesh1);
+
+      return group;
+    }
+
+    const infoOverlay = document.getElementById('infoOverlay');
+    const infoFrame = document.getElementById('infoFrame');
+    const backBtn = document.getElementById('backBtn');
+    backBtn.onclick = closeInfo;
+
+    function collectAllMeshes(obj, meshesArray) {
+      if (obj.isMesh) {
+        obj.userData.initPosition = obj.position.clone();
+        obj.userData.initRotation = obj.rotation.clone();
+        obj.userData.initScale = obj.scale.clone();
+        obj.userData.initWorldPosition = obj.getWorldPosition(new THREE.Vector3());
+        obj.userData.initWorldQuaternion = obj.getWorldQuaternion(new THREE.Quaternion());
+        obj.userData.initWorldScale = obj.getWorldScale(new THREE.Vector3());
+        meshesArray.push(obj);
+        draggableMeshes.push(obj);
+      }
+      if (obj.children) {
+        obj.children.forEach(child => collectAllMeshes(child, meshesArray));
+      }
+    }
+
+    init();
+    animate();
+
+    async function init() {
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0xffffff);
+
+      camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.01, 1000);
+      camera.position.set(3, 2.5, 5);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, stencil: true });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.physicallyCorrectLights = true;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 0.85;
+      renderer.localClippingEnabled = true;
+      document.body.appendChild(renderer.domElement);
+
+      controls = new OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+
+      // Ánh sáng - đậm màu
+      scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+      
+      const mainLight = new THREE.DirectionalLight(0xfff5e6, 0.8);
+      mainLight.position.set(5, 10, 7);
+      scene.add(mainLight);
+      
+      const fillLight = new THREE.DirectionalLight(0xcceeff, 0.4);
+      fillLight.position.set(-3, 2, 4);
+      scene.add(fillLight);
+      
+      const rimLight = new THREE.PointLight(0xffaa66, 0.3);
+      rimLight.position.set(0, 3, -6);
+      scene.add(rimLight);
+      
+      const backLight = new THREE.PointLight(0x88aaff, 0.25);
+      backLight.position.set(-2, 1, -4);
+      scene.add(backLight);
+
+      // Grid helper - THÊM NÚT BẬT/TẮT
+      gridHelper = new THREE.GridHelper(12, 20, 0xccccdd, 0xaaaacc);
+      gridHelper.position.y = -1.8;
+      scene.add(gridHelper);
+
+      // HDR Environment
+      try {
+        const rgbeLoader = new RGBELoader();
+        const hdr = await rgbeLoader.loadAsync('textures/container_free_Env.hdr');
+        const pmrem = new PMREMGenerator(renderer);
+        scene.environment = pmrem.fromEquirectangular(hdr).texture;
+        hdr.dispose();
+        pmrem.dispose();
+      } catch(e) { console.log("No HDR"); }
+
+      planes = [
+        new THREE.Plane(new THREE.Vector3(-1, 0, 0), 2.1),
+        new THREE.Plane(new THREE.Vector3(0, -1, 0), 1.3),
+        new THREE.Plane(new THREE.Vector3(0, 0, -1), 0.2)
+      ];
+
+      planeHelpers = planes.map(p => new THREE.PlaneHelper(p, 2, 0x00ff00));
+      planeHelpers.forEach(ph => { ph.visible = false; scene.add(ph); });
+
+      const planeGeom = new THREE.PlaneGeometry(4, 4);
+      for (let i = 0; i < 3; i++) {
+        const plane = planes[i];
+        const planeMat = new THREE.MeshStandardMaterial({
+          color: 0xB22222,
+          metalness: 0.1, roughness: 0.75,
+          clippingPlanes: planes.filter(p => p !== plane),
+          stencilWrite: true, stencilRef: 0,
+          stencilFunc: THREE.NotEqualStencilFunc,
+          stencilFail: THREE.ReplaceStencilOp,
+          stencilZFail: THREE.ReplaceStencilOp,
+          stencilZPass: THREE.ReplaceStencilOp,
+        });
+
+        const po = new THREE.Mesh(planeGeom, planeMat);
+        po.onAfterRender = function () { renderer.clearStencil(); };
+        po.renderOrder = i + 1.1;
+        po.raycast = () => {};
+        planeObjects.push(po);
+        scene.add(po);
+      }
+
+      const loader = new GLTFLoader();
+      
+      loader.load('model/hs34animation.glb', gltf => {
+        const model = gltf.scene;
+        
+        collectAllMeshes(model, parts);
+        
+        rootGroup.add(model);
+        scene.add(rootGroup);
+        rootGroup.updateMatrixWorld(true);
+        
+        parts.forEach((mesh) => {
+          const worldPos = mesh.getWorldPosition(new THREE.Vector3());
+          const worldQuat = mesh.getWorldQuaternion(new THREE.Quaternion());
+          const worldScale = mesh.getWorldScale(new THREE.Vector3());
+          
+          for (let i = 0; i < 3; i++) {
+            const plane = planes[i];
+            const subGroup = createPlaneStencilGroup(mesh.geometry, plane, i + 1);
+            subGroup.position.copy(worldPos);
+            subGroup.quaternion.copy(worldQuat);
+            subGroup.scale.copy(worldScale);
+            stencilSubGroups[i].push({ mesh, group: subGroup });
+            rootGroup.add(subGroup);
+          }
+          
+          if (Array.isArray(mesh.material)) {
+            mesh.material.forEach(mat => { 
+              mat.clippingPlanes = planes; 
+              mat.clipShadows = true; 
+            });
+          } else if (mesh.material) {
+            mesh.material.clippingPlanes = planes;
+            mesh.material.clipShadows = true;
+          }
+          mesh.renderOrder = 6;
+          mesh.matrixAutoUpdate = true;
+        });
+
+        if (gltf.animations && gltf.animations.length) {
+          mixer = new THREE.AnimationMixer(model);
+          gltf.animations.forEach(clip => actionMap[clip.name] = mixer.clipAction(clip));
+        }
+
+        fitCameraToObject(camera, rootGroup, controls);
+        setupTransformControls();
+      });
+
+      window.addEventListener('mousemove', onMouseMove, false);
+      window.addEventListener('click', onClickSelect);
+      window.addEventListener('dblclick', onDoubleClick);
+      window.addEventListener('resize', onWindowResize, false);
+      window.addEventListener('contextmenu', onRightClickMenu);
+      
+      window.addEventListener('click', (e) => {
+        if (!contextMenu.contains(e.target)) contextMenu.style.display = 'none';
+      });
+
+      document.getElementById('resetCamBtn').onclick = resetCamera;
+     document.getElementById('nla1').onclick = playExploded;
+      document.getElementById('resetBtn').onclick = reset_bandau;
+      
+      document.getElementById('viewFrontBtn').onclick = () => setView('front');
+      document.getElementById('viewLeftBtn').onclick = () => setView('left');
+      document.getElementById('viewTopBtn').onclick = () => setView('top');
+      
+      document.getElementById('showAllBtn').onclick = () => {
+        parts.forEach(p => {
+          p.visible = true;
+          stencilSubGroups.forEach(planeArr => {
+            const item = planeArr.find(i => i.mesh === p);
+            if(item) item.group.visible = true;
+          });
+        });
+        hiddenMeshes.clear();
+      };
+
+      // Nút bật/tắt Grid
+      document.getElementById('toggleGridBtn').onclick = () => {
+        gridVisible = !gridVisible;
+        gridHelper.visible = gridVisible;
+        document.getElementById('toggleGridBtn').innerHTML = gridVisible ? '🔲 Grid (Bật)' : '⬛ Grid (Tắt)';
+      };
+
+      document.getElementById('hideOne').onclick = () => {
+        if (currentRightClicked) {
+          hidePart(currentRightClicked);
+          contextMenu.style.display = 'none';
+        }
+      };
+
+      document.getElementById('hideOthers').onclick = () => {
+        if (currentRightClicked) {
+          parts.forEach(p => {
+            if (p !== currentRightClicked) hidePart(p);
+            else {
+               p.visible = true;
+               stencilSubGroups.forEach(planeArr => {
+                  const item = planeArr.find(i => i.mesh === p);
+                  if(item) item.group.visible = true;
+               });
+            }
+          });
+          contextMenu.style.display = 'none';
+        }
+      };
+
+      document.getElementById('showAllBtn1').onclick = () => {
+       parts.forEach(p => {
+          p.visible = true;
+          stencilSubGroups.forEach(planeArr => {
+            const item = planeArr.find(i => i.mesh === p);
+            if(item) item.group.visible = true;
+          });
+        });
+        hiddenMeshes.clear();
+      };
+      
+      // --- LOGIC MỚI: Trong suốt / Hiện rỗ -----
+      document.getElementById('toggleTransparent').onclick = () => {
+        if (currentRightClicked) {
+          toggleTransparentPart(currentRightClicked);
+          contextMenu.style.display = 'none';
+        }
+      };
+
+      // ========= NÚT XEM CHI TIẾT CHUỘT PHẢI (CẬP NHẬT) =========
+      document.getElementById('xemchitiet').onclick = () => {
+        if (currentRightClicked) {
+          let mesh = currentRightClicked;
+          
+          // Tìm parent gốc (nếu cần)
+          while (mesh.parent && !parts.includes(mesh)) {
+            mesh = mesh.parent;
+            if (!mesh) break;
+          }
+          
+          // Kiểm tra xem có nội dung HTML không
+          const hasDetailPage = detailPages[mesh.name] !== undefined;
+          
+          if (hasDetailPage) {
+            openInfo(detailPages[mesh.name]);
+          } else {
+            // Hiển thị thông báo nếu không có nội dung
+            showNotification(`⚠️ Chi tiết "${mesh.name || 'Không tên'}" không có thông tin chi tiết. Vui lòng xem ở cụm chính.`);
+          }
+          
+          contextMenu.style.display = 'none';
+        }
+      };
+
+      buildCustomGUI();
+      
+      setControlsOff();
+      
+      const toggleBtn = document.getElementById('toggleGuiBtn');
+      toggleBtn.addEventListener('click', toggleGUIVisibility);
+      
+      const panelDiv = document.getElementById('guiPanelContainer');
+      if (panelDiv) panelDiv.classList.add('hidden');
+      isGuiVisible = false;
+      toggleBtn.innerHTML = '🔘 Bật mặt cắt';
+    }
+
+    // --- Hàm chuyển đổi trạng thái Trong suốt / Hiện rỗ ---
+    function toggleTransparentPart(mesh) {
+      // Kiểm tra nếu mesh đã trong suốt (cờ lưu trong userData)
+      if (mesh.userData.isTransparent) {
+        // Khôi phục vật liệu gốc
+        if (mesh.userData.originalMaterials) {
+          mesh.material = mesh.userData.originalMaterials;
+          delete mesh.userData.originalMaterials;
+        }
+        mesh.userData.isTransparent = false;
+        // Cập nhật lại clipping planes cho material mới (quan trọng)
+        if (Array.isArray(mesh.material)) {
+          mesh.material.forEach(mat => { mat.clippingPlanes = planes; mat.clipShadows = true; });
+        } else if (mesh.material) {
+          mesh.material.clippingPlanes = planes;
+          mesh.material.clipShadows = true;
+        }
+      } else {
+        // Lưu lại vật liệu gốc nếu chưa có
+        if (!mesh.userData.originalMaterials) {
+          mesh.userData.originalMaterials = Array.isArray(mesh.material) ? mesh.material.slice() : mesh.material;
+        }
+        // Tạo vật liệu trong suốt mới
+        let transparentMat;
+        if (Array.isArray(mesh.material)) {
+          transparentMat = mesh.material.map(mat => {
+            const newMat = mat.clone();
+            newMat.transparent = true;
+            newMat.opacity = 0.3;
+            newMat.depthWrite = false;
+            return newMat;
+          });
+        } else {
+          transparentMat = mesh.material.clone();
+          transparentMat.transparent = true;
+          transparentMat.opacity = 0.3;
+          transparentMat.depthWrite = false;
+        }
+        mesh.material = transparentMat;
+        mesh.userData.isTransparent = true;
+        // Đảm bảo clipping planes vẫn hoạt động
+        if (Array.isArray(mesh.material)) {
+          mesh.material.forEach(mat => { mat.clippingPlanes = planes; mat.clipShadows = true; });
+        } else if (mesh.material) {
+          mesh.material.clippingPlanes = planes;
+          mesh.material.clipShadows = true;
+        }
+      }
+    }
+
+    function getIntersectedObject() {
+      raycaster.setFromCamera(mouse, camera);
+      const visibleParts = draggableMeshes.filter(m => m.visible === true);
+      return raycaster.intersectObjects(visibleParts, true);
+    }
+
+    function hidePart(mesh) {
+      if (selectedMesh === mesh) {
+        selectedMesh = null;
+        transformControl.detach();
+      }
+      mesh.visible = false;
+      hiddenMeshes.add(mesh);
+      stencilSubGroups.forEach(planeArr => {
+        const item = planeArr.find(i => i.mesh === mesh);
+        if(item) item.group.visible = false;
+      });
+    }
+
+    function setupTransformControls() {
+      transformControl = new TransformControls(camera, renderer.domElement);
+      scene.add(transformControl);
+      scene.add(transformControl.getHelper());
+      transformControl.setMode("translate");
+      transformControl.addEventListener('dragging-changed', e => {
+        controls.enabled = !e.value;
+        isDragging = e.value;
+      });
+    }
+
+    function applyHoverMaterial(mesh) {
+      if (!mesh.userData.originalMaterials) {
+        mesh.userData.originalMaterials = Array.isArray(mesh.material) ? mesh.material.slice() : mesh.material;
+      }
+      if (Array.isArray(mesh.material)) {
+        mesh.material = mesh.material.map(mat => {
+          const newMat = mat.clone();
+          newMat.color.setHex(0x44ff44);
+          newMat.emissive.setHex(0x226622);
+          newMat.emissiveIntensity = 0.25;
+          return newMat;
+        });
+      } else {
+        const newMat = mesh.material.clone();
+        newMat.color.setHex(0x44ff44);
+        newMat.emissive.setHex(0x226622);
+        newMat.emissiveIntensity = 0.25;
+        mesh.material = newMat;
+      }
+    }
+
+    function applySelectedMaterial(mesh) {
+      if (!mesh.userData.originalMaterials) {
+        mesh.userData.originalMaterials = Array.isArray(mesh.material) ? mesh.material.slice() : mesh.material;
+      }
+      if (Array.isArray(mesh.material)) {
+        mesh.material = mesh.material.map(mat => {
+          const m = mat.clone();
+          m.emissive.setHex(0xffaa33);
+          m.emissiveIntensity = 0.35;
+          return m;
+        });
+      } else {
+        const m = mesh.material.clone();
+        m.emissive.setHex(0xffaa33);
+        m.emissiveIntensity = 0.35;
+        mesh.material = m;
+      }
+    }
+
+    function restoreMaterial(mesh) {
+      if (mesh.userData.originalMaterials && !mesh.userData.isTransparent) {
+        mesh.material = mesh.userData.originalMaterials;
+        delete mesh.userData.originalMaterials;
+      } else if (mesh.userData.isTransparent) {
+        // Nếu đang trong suốt, không làm gì hoặc giữ nguyên transparent?
+        // Tốt nhất là không làm gì để tránh mất trạng thái.
+      } else if (mesh.userData.originalMaterials) {
+        mesh.material = mesh.userData.originalMaterials;
+        delete mesh.userData.originalMaterials;
+      }
+    }
+
+    function onClickSelect(event) {
+      mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+      mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+      const hits = getIntersectedObject();
+      if (hits.length > 0) {
+        let mesh = hits[0].object;
+        while (mesh.parent && !parts.includes(mesh)) mesh = mesh.parent;
+        if (selectedMesh && selectedMesh !== mesh) restoreMaterial(selectedMesh);
+        selectedMesh = mesh;
+        applySelectedMaterial(mesh);
+        transformControl.attach(mesh);
+      } else if (!isDragging) {
+        if (selectedMesh) restoreMaterial(selectedMesh);
+        selectedMesh = null;
+        transformControl.detach();
+      }
+    }
+    
+    // ========= HÀM RIGHT CLICK CẬP NHẬT =========
+    function onRightClickMenu(event) {
+      event.preventDefault();
+      mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+      mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+      const hits = getIntersectedObject();
+      if (hits.length > 0) {
+        let mesh = hits[0].object;
+        while (mesh.parent && !parts.includes(mesh)) mesh = mesh.parent;
+        currentRightClicked = mesh;
+        
+        // Kiểm tra xem chi tiết có nội dung HTML không
+        const hasDetailPage = detailPages[mesh.name] !== undefined;
+        
+        // Cập nhật text menu xemchitiet
+        let xemChiTietItem = document.getElementById('xemchitiet');
+        if (xemChiTietItem) {
+          if (hasDetailPage) {
+            xemChiTietItem.textContent = '📄 Xem thông tin chi tiết';
+          } else {
+            xemChiTietItem.textContent = 'ℹ️ Xem ở cụm chính';
+          }
+        }
+        
+        contextMenu.style.left = event.clientX + 'px';
+        contextMenu.style.top = event.clientY + 'px';
+        contextMenu.style.display = 'block';
+      } else {
+        contextMenu.style.display = 'none';
+      }
+    }
+
+    function onMouseMove(event) {
+      mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+      mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+      const hits = getIntersectedObject();
+      if (hits.length > 0) {
+        let mesh = hits[0].object;
+        while (mesh.parent && !parts.includes(mesh)) mesh = mesh.parent;
+        if (hoveredMesh !== mesh && mesh !== selectedMesh) {
+          if (hoveredMesh && hoveredMesh !== selectedMesh) restoreMaterial(hoveredMesh);
+          applyHoverMaterial(mesh);
+          hoveredMesh = mesh;
+        }
+        tooltip.style.display = 'block';
+        tooltip.style.left = (event.clientX + 10) + 'px';
+        tooltip.style.top = (event.clientY + 10) + 'px';
+        tooltip.innerText = (mesh.name || 'Mesh').replaceAll('_', ' ');
+      } else {
+        if (hoveredMesh && hoveredMesh !== selectedMesh) restoreMaterial(hoveredMesh);
+        hoveredMesh = null;
+        tooltip.style.display = 'none';
+      }
+    }
+
+    function playExploded() {
+      if (!actionMap[EXPLODED_NAME]) return;
+      const action = actionMap[EXPLODED_NAME];
+      action.reset().setLoop(THREE.LoopOnce, 0);
+      action.clampWhenFinished = true;
+      action.play();
+    }
+
+    function openInfo(url) {
+      infoFrame.src = url;
+      infoOverlay.style.display = 'block';
+      backBtn.style.display = 'block';
+    }
+
+    function closeInfo() {
+      infoFrame.src = '';
+      infoOverlay.style.display = 'none';
+      backBtn.style.display = 'none';
+    }
+
+    function onDoubleClick() {
+      const hits = getIntersectedObject();
+      if (hits.length > 0) {
+        let mesh = hits[0].object;
+        while (mesh.parent && !parts.includes(mesh)) mesh = mesh.parent;
+        if (mesh.name === "Đai_ốc-1") openInfo('newedrawing KAMAZ 4353.html');
+        zoomToMesh(mesh);
+      }
+    }
+     
+    function zoomToMesh(mesh) {
+      const box = new THREE.Box3().setFromObject(mesh);
+      const center = box.getCenter(new THREE.Vector3());
+      const size = box.getSize(new THREE.Vector3());
+      const maxAxis = Math.max(size.x, size.y, size.z);
+      const distance = maxAxis * 2;
+      const direction = new THREE.Vector3().subVectors(camera.position, center).normalize();
+      camera.position.copy(center.clone().add(direction.multiplyScalar(distance)));
+      controls.target.copy(center);
+      controls.update();
+    }
+
+    function fitCameraToObject(camera, object, controls) {
+      const box = new THREE.Box3().setFromObject(object);
+      const center = box.getCenter(new THREE.Vector3());
+      const size = box.getSize(new THREE.Vector3());
+      const maxAxis = Math.max(size.x, size.y, size.z);
+      camera.position.set(center.x, center.y, center.z + (maxAxis * 1.5));
+      camera.near = maxAxis / 100; camera.far = maxAxis * 100;
+      camera.updateProjectionMatrix();
+      controls.target.copy(center);
+      controls.update();
+    }
+
+    function resetCamera() {
+      camera.position.set(3, 2.5, 5);
+      fitCameraToObject(camera, rootGroup, controls);
+    }
+
+    function animateReset(part, duration = 2500) {
+      const startPos = part.position.clone();
+      const startRot = part.rotation.clone();
+      const startScale = part.scale.clone();
+      const endPos = part.userData.initPosition.clone();
+      const endRot = part.userData.initRotation.clone();
+      const endScale = part.userData.initScale.clone();
+      const startTime = performance.now();
+      function run() {
+        const t = Math.min((performance.now() - startTime) / duration, 1);
+        const k = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        part.position.lerpVectors(startPos, endPos, k);
+        part.rotation.set(
+          THREE.MathUtils.lerp(startRot.x, endRot.x, k),
+          THREE.MathUtils.lerp(startRot.y, endRot.y, k),
+          THREE.MathUtils.lerp(startRot.z, endRot.z, k)
+        );
+        part.scale.lerpVectors(startScale, endScale, k);
+        if (t < 1) requestAnimationFrame(run);
+      }
+      run();
+    }
+
+    function reset_bandau() {
+      parts.forEach(part => {
+        if (part.userData.initPosition) animateReset(part, 3000);
+      });
+    }
+
+    function onWindowResize() {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      if (mixer) mixer.update(0.016);
+      
+      for (let i = 0; i < planeObjects.length; i++) {
+        const plane = planes[i];
+        const po = planeObjects[i];
+        plane.coplanarPoint(po.position);
+        po.lookAt(po.position.x - plane.normal.x, po.position.y - plane.normal.y, po.position.z - plane.normal.z);
+      }
+      
+      for (let i = 0; i < stencilSubGroups.length; i++) {
+        stencilSubGroups[i].forEach(item => {
+          const worldPos = item.mesh.getWorldPosition(new THREE.Vector3());
+          const worldQuat = item.mesh.getWorldQuaternion(new THREE.Quaternion());
+          const worldScale = item.mesh.getWorldScale(new THREE.Vector3());
+          item.group.position.copy(worldPos);
+          item.group.quaternion.copy(worldQuat);
+          item.group.scale.copy(worldScale);
+        });
+      }
+      
+      controls.update();
+      renderer.render(scene, camera);
+    }
+  </script>
+</body>
+</html>

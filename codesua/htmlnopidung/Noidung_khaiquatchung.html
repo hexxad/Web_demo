@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resizable Iframes - Nền Trắng Tinh</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            height: 100vh;
+            overflow: hidden;
+            background-color: #ffffff; /* Nền body trắng */
+        }
+
+        .container {
+            display: flex;
+            width: 100%;
+            height: 100vh;
+            position: relative;
+            background-color: #ffffff; /* Nền container trắng */
+        }
+
+        .iframe-container {
+            height: 100%;
+            overflow: hidden;
+            background-color: #ffffff; /* Nền container iframe trắng */
+        }
+
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            pointer-events: auto;
+            background-color: #ffffff; /* Nền iframe trắng (quan trọng nhất) */
+        }
+
+        #left-frame {
+            background-color: #ffffff; /* Nền trắng cho khung trái */
+            width: 50%;
+            position: relative;
+        }
+
+        #right-frame {
+            background-color: #ffffff; /* Nền trắng cho khung phải */
+            flex: 1;
+        }
+
+        .resize-handle {
+            width: 2px;
+            height: 100%;
+            background-color: #e6f0f8;
+            cursor: col-resize;
+            user-select: none;
+            position: relative;
+            z-index: 100;
+            transition: background-color 0.1s;
+            flex-shrink: 0;
+        }
+
+        .resize-handle:hover {
+            background-color: #106ebe;
+        }
+
+        .resize-handle:active {
+            background-color: #005a9e;
+        }
+
+        /* Hiệu ứng đường kẻ dọc */
+        .resize-handle::after {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            width: 2px;
+            height: 40px;
+            background-color: white;
+            border-radius: 2px;
+        }
+
+        /* Lớp phủ khi đang kéo */
+        .dragging-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            cursor: col-resize;
+            z-index: 999;
+            display: none;
+        }
+
+        .dragging-overlay.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Iframe bên trái -->
+        <div id="left-frame" class="iframe-container">
+            <iframe src="../htmlthreejs/9981-xem_toanbo_hs.html" title="Left Iframe"></iframe>
+        </div>
+        
+        <!-- Thanh resize -->
+        <div id="resize-handle" class="resize-handle"></div>
+        
+        <!-- Iframe bên phải -->
+        <div id="right-frame" class="iframe-container">
+            <iframe src="1.Khaiquatchunghskamaz.html" title="Right Iframe"></iframe>
+        </div>
+    </div>
+
+    <!-- Lớp phủ để bắt sự kiện chuột khi kéo -->
+    <div id="dragging-overlay" class="dragging-overlay"></div>
+
+    <script>
+        const handle = document.getElementById('resize-handle');
+        const leftFrame = document.getElementById('left-frame');
+        const rightFrame = document.getElementById('right-frame');
+        const container = document.querySelector('.container');
+        const overlay = document.getElementById('dragging-overlay');
+
+        let isDragging = false;
+        let startX = 0;
+        let startWidth = 0;
+        let handleOffset = 0;
+
+        // Bắt đầu kéo - click và giữ chuột trái
+        handle.addEventListener('mousedown', (e) => {
+            if (e.button !== 0) return; // Chỉ chuột trái
+            
+            e.preventDefault(); // Ngăn chặn hành vi mặc định
+            
+            isDragging = true;
+            startX = e.clientX;
+            startWidth = leftFrame.offsetWidth;
+            
+            // Tính toán vị trí tương đối của chuột so với thanh kéo
+            const handleRect = handle.getBoundingClientRect();
+            handleOffset = e.clientX - handleRect.left;
+            
+            // Hiện lớp phủ để bắt sự kiện chuột trên toàn màn hình
+            overlay.classList.add('active');
+            document.body.style.cursor = 'col-resize';
+            
+            // Ngăn chọn text
+            document.body.style.userSelect = 'none';
+        });
+
+        // Xử lý khi di chuột - sử dụng overlay để bắt sự kiện
+        overlay.addEventListener('mousemove', (e) => {
+            if (!isDragging) return;
+            
+            // Tính toán vị trí mới của thanh kéo dựa trên vị trí chuột
+            const containerRect = container.getBoundingClientRect();
+            let newHandleX = e.clientX - containerRect.left - handleOffset;
+            
+            // Giới hạn vị trí thanh kéo
+            const minX = 200; // Khoảng cách tối thiểu từ mép trái
+            const maxX = containerRect.width - 200; // Khoảng cách tối thiểu từ mép phải
+            
+            newHandleX = Math.max(minX, Math.min(newHandleX, maxX));
+            
+            // Cập nhật độ rộng của iframe trái
+            leftFrame.style.width = newHandleX + 'px';
+            // Right frame tự động co giãn nhờ flex
+        });
+
+        // Kết thúc kéo - nhả chuột
+        overlay.addEventListener('mouseup', () => {
+            if (isDragging) {
+                isDragging = false;
+                overlay.classList.remove('active');
+                document.body.style.cursor = 'default';
+                document.body.style.userSelect = 'auto';
+            }
+        });
+
+        // Dừng kéo nếu chuột ra khỏi cửa sổ
+        overlay.addEventListener('mouseleave', () => {
+            if (isDragging) {
+                isDragging = false;
+                overlay.classList.remove('active');
+                document.body.style.cursor = 'default';
+                document.body.style.userSelect = 'auto';
+            }
+        });
+
+        // Hỗ trợ cảm ứng (touch)
+        handle.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            
+            isDragging = true;
+            startX = e.touches[0].clientX;
+            startWidth = leftFrame.offsetWidth;
+            
+            const handleRect = handle.getBoundingClientRect();
+            handleOffset = e.touches[0].clientX - handleRect.left;
+            
+            overlay.classList.add('active');
+        });
+
+        overlay.addEventListener('touchmove', (e) => {
+            if (!isDragging) return;
+            e.preventDefault();
+            
+            const containerRect = container.getBoundingClientRect();
+            let newHandleX = e.touches[0].clientX - containerRect.left - handleOffset;
+            
+            const minX = 200;
+            const maxX = containerRect.width - 200;
+            
+            newHandleX = Math.max(minX, Math.min(newHandleX, maxX));
+            
+            leftFrame.style.width = newHandleX + 'px';
+        });
+
+        overlay.addEventListener('touchend', () => {
+            isDragging = false;
+            overlay.classList.remove('active');
+        });
+
+        // Đảm bảo iframe vẫn hoạt động bình thường khi không kéo
+        // Không chặn sự kiện click trong iframe
+    </script>
+</body>
+</html>

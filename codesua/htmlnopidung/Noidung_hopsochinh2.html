@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Fullpage Iframe - 3D & Back</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #e8f3ef;
+        }
+
+        /* Iframe full trang */
+        .full-page-iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+            background: #fff;
+        }
+
+        /* Nhóm 2 nút góc phải cuối trang */
+        .button-group {
+            position: fixed;
+            bottom: 28px;
+            right: 28px;
+            display: flex;
+            gap: 15px;
+            z-index: 9999;
+        }
+
+        /* Style chung cho nút tròn 40x40 */
+        .circle-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.06s linear;
+            box-shadow: 0 7px 0 #5f9e8e, 0 5px 15px rgba(0, 0, 0, 0.25);
+            background-size: 55% 55%;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        /* Hiệu ứng 3D khi nhấn */
+        .circle-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 3px 0 #5f9e8e, 0 5px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .circle-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 0 #5f9e8e, 0 6px 14px rgba(0, 0, 0, 0.28);
+        }
+
+        /* Nút 3D xanh nhạt */
+        .btn-3d {
+            background-color: #9dd9d1;
+            font-size: 22px;
+            font-weight: bold;
+            color: #1a5a48;
+        }
+
+        /* Nút Back dùng ảnh PNG */
+        .btn-back {
+            background-color: #9dd9d1;
+            background-image: url('back-icon.png');
+        }
+
+        /* Fallback nếu ảnh PNG lỗi */
+        .btn-back span {
+            display: none;
+        }
+
+        @media (max-width: 480px) {
+            .button-group {
+                bottom: 20px;
+                right: 20px;
+                gap: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Iframe full trang, tự load cautao.html -->
+    <iframe class="full-page-iframe" src="2.cautaohopsochinh.html" title="Nội dung chính" id="mainIframe"></iframe>
+
+    <!-- Nhóm 2 nút -->
+    <div class="button-group">
+        <!-- Nút Back: mở cautao.html -->
+        <button class="circle-btn btn-back" title="trở lại" id="backBtn">
+            <span>◀</span>
+        </button>
+        
+        <!-- Nút 3D: mở cautao3d.html -->
+        <button class="circle-btn btn-3d" title="XEM MÔ HÌNH 3D" id="view3dBtn">🔘</button>
+    </div>
+
+    <script>
+        const iframe = document.getElementById('mainIframe');
+        const backBtn = document.getElementById('backBtn');
+        const view3dBtn = document.getElementById('view3dBtn');
+
+        // Nút 3D: chuyển đến cautao3d.html
+        view3dBtn.addEventListener('click', () => {
+            // Hiệu ứng nhấn
+            view3dBtn.style.transform = 'translateY(4px)';
+            view3dBtn.style.boxShadow = '0 3px 0 #5f9e8e, 0 5px 12px rgba(0, 0, 0, 0.2)';
+            setTimeout(() => {
+                view3dBtn.style.transform = '';
+                view3dBtn.style.boxShadow = '';
+            }, 120);
+            
+            // Chuyển iframe sang cautao3d.html
+            iframe.src = "2.3dhopssochinh.html";
+        });
+
+        // Nút Back: chuyển về cautao.html
+        backBtn.addEventListener('click', () => {
+            // Hiệu ứng nhấn
+            backBtn.style.transform = 'translateY(4px)';
+            backBtn.style.boxShadow = '0 3px 0 #5f9e8e, 0 5px 12px rgba(0, 0, 0, 0.2)';
+            setTimeout(() => {
+                backBtn.style.transform = '';
+                backBtn.style.boxShadow = '';
+            }, 120);
+            
+            // Chuyển iframe về cautao.html
+            iframe.src = "2.cautaohopsochinh.html";
+        });
+
+        // Nếu ảnh PNG không load được, hiển thị text thay thế
+        const testImg = new Image();
+        testImg.src = 'back-icon.png';
+        testImg.onerror = function() {
+            const backBtnElement = document.querySelector('.btn-back');
+            if (backBtnElement) {
+                backBtnElement.style.backgroundImage = 'none';
+                backBtnElement.innerHTML = '<span style="display:flex; font-size:22px; font-weight:bold; color:#1a5a48;">◀</span>';
+            }
+        };
+    </script>
+</body>
+</html>

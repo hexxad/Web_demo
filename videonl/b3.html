@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Video fit khung</title>
+<style>
+  body {
+    margin: 0;
+    height: 100vh;     /* Toàn bộ chiều cao trang */
+    width: 100vw;      /* Toàn bộ chiều rộng trang */
+    background: #000;
+    overflow: hidden;
+  }
+
+  video {
+    width: 100%;
+    height: 100%;
+    object-fit: contain; /* Giữ nguyên tỷ lệ, fit vào khung */
+    background: #000;    /* Nền đen để đỡ lộ vùng trống */
+    display: block;
+  }
+</style>
+</head>
+<body>
+    <video src = "videobdsc/b3.mp4" controls style="background-color: white;" controls autoplay muted loop></video>
+</body>
+</html>
